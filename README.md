@@ -6,6 +6,17 @@ en todas las páginas.
 
 ![Estado del equipo](docs/overview.png)
 
+### Estado de los puertos
+
+En la pantalla principal, cada puerto es una tarjeta que se lee de un vistazo, como las luces
+de un switch: el icono y la velocidad cambian de color según el enlace (**verde** 1 Gb o más,
+**ámbar** 100 Mb, **rojo** 10 Mb; gris si no hay cable). Debajo, una barra por cada red
+(LAN, invitados, IoT…) con el color de su zona del cortafuegos, y el tráfico enviado (▲) y
+recibido (▼). Un puerto que negocia a menos velocidad de la esperada salta a la vista.
+
+![Estado de los puertos, modo claro](docs/ports.png)
+![Estado de los puertos, modo oscuro](docs/ports-dark.png)
+
 | Interfaces | Wi-Fi |
 |---|---|
 | ![Interfaces](docs/interfaces.png) | ![Wi-Fi](docs/wireless.png) |
@@ -29,7 +40,8 @@ Las capturas usan datos de ejemplo: direcciones, MAC y nombres no son reales.
 - **Secciones como tarjetas**, pestañas tipo píldora, tablas limpias y botones con iconos
   (añadir, editar, borrar, guardar, aplicar…). La barra «Guardar y aplicar» queda fija al pie.
 - **Iconos nuevos** para Wi-Fi, señal, puertos, puentes, VLAN, WireGuard y demás tipos de
-  interfaz, y **velocidad de los puertos en color**: verde 1 Gb o más, ámbar 100 Mb, rojo 10 Mb.
+  interfaz, y **estado de los puertos en color**: verde 1 Gb o más, ámbar 100 Mb, rojo 10 Mb,
+  también en la tabla de VLAN de los puentes (ver [Estado de los puertos](#estado-de-los-puertos)).
 - **Pantalla de inicio de sesión** propia.
 - **Ligero**: unos 230 KB en el router, una sola hoja de estilos minificada, fuentes
   IBM Plex incluidas (no necesita Internet) y sin efectos costosos. Respeta la opción
