@@ -49,7 +49,7 @@ esac
 # Archivos: los de esta copia del repositorio o, si no están, la última versión publicada
 DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo /)"
 WORK=""
-cleanup() { [ -n "$WORK" ] && rm -rf "$WORK"; }
+cleanup() { if [ -n "$WORK" ]; then rm -rf "$WORK"; fi; }
 trap cleanup EXIT INT TERM
 if [ ! -f "$DIR/files$MEDIA/cascade.css" ]; then
 	WORK="$(mktemp -d /tmp/zebes.XXXXXX)"

@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.0.1
+
+- `install.sh` terminaba con código 1 aunque la instalación fuera bien (al instalar desde
+  una copia local o con `deploy.sh`, que entonces la daba por fallida).
+
 ## 1.0.0
 
 Primera versión publicada. Probada en OpenWrt 25.12.6 (LuCI 26.330).
