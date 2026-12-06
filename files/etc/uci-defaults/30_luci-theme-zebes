@@ -1,0 +1,18 @@
+#!/bin/sh
+# luci-theme-zebes: registra el tema en LuCI (Sistema › Sistema › Idioma y estilo).
+# La primera vez que se instala también lo activa y guarda el tema anterior para poder volver.
+# Con ZEBES_NO_ACTIVATE=1 solo lo registra.
+
+if ! uci -q get luci.themes.Zebes >/dev/null; then
+	uci set luci.themes.Zebes=/luci-static/zebes
+	if [ "$ZEBES_NO_ACTIVATE" != 1 ]; then
+		prev="$(uci -q get luci.main.mediaurlbase || echo /luci-static/bootstrap)"
+		[ "$prev" != /luci-static/zebes ] && uci set luci.main.zebes_prev="$prev"
+		uci set luci.main.mediaurlbase=/luci-static/zebes
+	fi
+	uci commit luci
+fi
+
+rm -f /tmp/luci-indexcache* 2>/dev/null
+rm -rf /tmp/luci-modulecache/ 2>/dev/null
+exit 0

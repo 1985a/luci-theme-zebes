@@ -1,0 +1,43 @@
+{#
+ luci-theme-zebes — pie de página
+-#}
+
+		{% if (!blank_page): %}
+				</div>
+				<footer>
+					<span>
+						{{ version.luciname }} ({{ version.luciversion }})
+						·
+						<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }}</a>
+						· Tema Zebes
+						{% if (lua_active): %}
+							· {{ _('Lua compatibility mode active') }}
+						{% endif %}
+					</span>
+					<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+				</footer>
+			</div>
+		</div>
+		<script>
+			/* Iconos del tema: se redirigen antes de que las vistas los pidan,
+			   así el navegador no descarga los originales de LuCI. */
+			(function(L) {
+				var R = L.env.resource + '/icons/', M = L.env.media + '/icons/', orig = L.resource,
+				    known = /^((alias|bridge|ethernet|switch|tunnel|vlan|vrf|wifi|wireguard)(_disabled)?|port_(up|down|pse_up|pse_down)|signal-(none|000-000|000-025|025-050|050-075|075-100)|loading)\.svg$/;
+				function map(u) {
+					if (typeof u != 'string' || u.indexOf(R) !== 0) return u;
+					var rest = u.substring(R.length);
+					if (rest.indexOf('%') > -1) {
+						var t = new String(u);
+						t.format = function() { return map(String.prototype.format.apply(u, arguments)); };
+						return t;
+					}
+					return known.test(rest) ? M + rest + '?v=8' : u;
+				}
+				L.resource = function() { return map(orig.apply(this, arguments)); };
+			})(L);
+		</script>
+		<script>L.require('menu-zebes')</script>
+		{% endif %}
+	</body>
+</html>

@@ -1,0 +1,63 @@
+name: Paquete y versión
+
+# Construye el paquete .apk con el SDK de OpenWrt 25.12 y el archivo .tar.gz del instalador.
+# Al subir una etiqueta vX.Y.Z publica ambos en una versión (release) de GitHub.
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SDK_IMAGE: openwrt/sdk:x86-64-25.12.6
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que la versión del Makefile coincide con la etiqueta
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mk="$(sed -n 's/^PKG_VERSION:=//p' Makefile)"
+          [ "v$mk" = "${GITHUB_REF_NAME}" ] || { echo "Makefile=$mk, etiqueta=${GITHUB_REF_NAME}"; exit 1; }
+
+      - name: Comprobar scripts
+        run: sh -n install.sh uninstall.sh deploy.sh build.sh files/etc/uci-defaults/30_luci-theme-zebes
+
+      - name: Construir el paquete .apk con el SDK
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" "$SDK_IMAGE" bash -euc '
+            mkdir -p package/luci-theme-zebes
+            cp -r /src/Makefile /src/LICENSE /src/files package/luci-theme-zebes/
+            make defconfig >/dev/null
+            make package/luci-theme-zebes/compile V=s
+            find bin -name "luci-theme-zebes*.apk" -exec cp {} /out/ \;
+          '
+          ls -l out
+          test -n "$(ls out/*.apk)"
+
+      - name: Empaquetar el instalador (.tar.gz)
+        run: |
+          mkdir -p stage/luci-theme-zebes
+          cp -r files install.sh uninstall.sh LICENSE README.md stage/luci-theme-zebes/
+          tar -C stage --owner=0 --group=0 -czf out/luci-theme-zebes.tar.gz luci-theme-zebes
+          cd out && for f in luci-theme-zebes.tar.gz *.apk; do sha256sum "$f" > "$f.sha256"; done && ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-theme-zebes
+          path: out/*
+
+      - name: Publicar la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes-file <(awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)
